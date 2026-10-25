@@ -8,7 +8,7 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文**
 
-版本 1.1。
+版本 1.2。
 
 ## 功能
 
@@ -62,7 +62,7 @@ python export_chat.py /chat bb5900ba /format json /out chat.json
 | `/chat <id\|标题片段>` | 指定要导出的对话。默认导出最近一次 |
 | `/out <文件>` | 输出文件名 |
 | `/all` | 导出全部对话，每个对话一个文件 |
-| `/out-dir <目录>` | `/all` 的输出目录（默认 `chat-exports`） |
+| `/dir <目录>` | `/all` 的输出目录（默认 `chat-exports`） |
 | `/format md\|txt\|json` | 输出格式（默认 `md`） |
 | `/lang ru\|en\|zh` | 文件标签与控制台信息的语言（默认 `ru`） |
 | `/tools` | 包含工具调用及参数、结果 |
@@ -84,8 +84,12 @@ export_chat.bat /list
 export_chat.bat /chat "chat export" /tools /all-files /out full.md
 
 :: 全部对话导出为 JSON
-export_chat.bat /all /format json /out-dir exports
+export_chat.bat /all /format json /dir exports
 ```
+
+参数可以缩写：`/l` 即 `/list`，`/la` 即 `/lang`，`/c` 即 `/chat`，`/o` 即 `/out`，`/d` 即 `/dir`，`/a` 即 `/all`，`/all-f` 即 `/all-files`，`/t` 即 `/tools`，`/tool-l` 即 `/tool-limit`，`/n` 即 `/narration`，`/no-f` 即 `/no-files`，`/no-b` 即 `/no-bom`，`/f` 即 `/format`，`/v` 即 `/ver`，`/h` 即 `/help`。
+
+导出文件名格式为 `AC-YYYY-MM-DD-<对话标题>.<ext>`，例如 `AC-2026-09-03-начало работы с v3.0.md`。Windows 不允许的字符替换为 `_`，超过 80 个字符的标题会截断，同一天同名的文件会加上 `-2`、`-3` 后缀。
 
 ## 导出中的文件
 

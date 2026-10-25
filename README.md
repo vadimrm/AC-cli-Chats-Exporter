@@ -8,7 +8,7 @@ Unofficial tool. Not affiliated with Z.ai, works only with the local database an
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md)
 
-Version 1.1.
+Version 1.2.
 
 ## Features
 
@@ -62,7 +62,7 @@ python export_chat.py /chat bb5900ba /format json /out chat.json
 | `/chat <id\|part of title>` | Which conversation to export. Default: the most recent one |
 | `/out <file>` | Output file name |
 | `/all` | Export every conversation, one file per conversation |
-| `/out-dir <folder>` | Destination folder for `/all` (default `chat-exports`) |
+| `/dir <folder>` | Destination folder for `/all` (default `chat-exports`) |
 | `/format md\|txt\|json` | Output format (default `md`) |
 | `/lang ru\|en\|zh` | Language of the labels in the exported file and of console messages (default `ru`) |
 | `/tools` | Include tool calls with arguments and results |
@@ -84,8 +84,12 @@ export_chat.bat /list
 export_chat.bat /chat "chat export" /tools /all-files /out full.md
 
 :: every conversation in JSON
-export_chat.bat /all /format json /out-dir exports
+export_chat.bat /all /format json /dir exports
 ```
+
+Keys can be shortened: `/l` is `/list`, `/la` is `/lang`, `/c` is `/chat`, `/o` is `/out`, `/d` is `/dir`, `/a` is `/all`, `/all-f` is `/all-files`, `/t` is `/tools`, `/tool-l` is `/tool-limit`, `/n` is `/narration`, `/no-f` is `/no-files`, `/no-b` is `/no-bom`, `/f` is `/format`, `/v` is `/ver`, `/h` is `/help`.
+
+Exported files are named `AC-YYYY-MM-DD-<chat title>.<ext>`, for example `AC-2026-09-03-начало работы с v3.0.md`. Characters forbidden in Windows file names are replaced with `_`, titles longer than 80 characters are cut, and same-name exports of one day get `-2`, `-3` suffixes.
 
 ## Files in the export
 

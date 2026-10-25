@@ -8,7 +8,7 @@
 
 [English](README.md) · **Русский** · [中文](README.zh.md)
 
-Версия 1.1.
+Версия 1.2.
 
 ## Возможности
 
@@ -62,7 +62,7 @@ python export_chat.py /chat bb5900ba /format json /out chat.json
 | `/chat <id\|часть названия>` | Какой диалог выгружать. По умолчанию — самый свежий |
 | `/out <файл>` | Имя файла результата |
 | `/all` | Выгрузить все диалоги по одному файлу на каждый |
-| `/out-dir <папка>` | Куда складывать при `/all` (по умолчанию `chat-exports`) |
+| `/dir <папка>` | Куда складывать при `/all` (по умолчанию `chat-exports`) |
 | `/format md\|txt\|json` | Формат вывода (по умолчанию `md`) |
 | `/lang ru\|en\|zh` | Язык подписей в файле и сообщений в консоли (по умолчанию `ru`) |
 | `/tools` | Добавить вызовы инструментов с аргументами и результатом |
@@ -84,8 +84,12 @@ export_chat.bat /list
 export_chat.bat /chat "экспорт чатов" /tools /all-files /out full.md
 
 :: все диалоги в JSON
-export_chat.bat /all /format json /out-dir exports
+export_chat.bat /all /format json /dir exports
 ```
+
+Ключи можно сокращать: `/l` — это `/list`, `/la` — `/lang`, `/c` — `/chat`, `/o` — `/out`, `/d` — `/dir`, `/a` — `/all`, `/all-f` — `/all-files`, `/t` — `/tools`, `/tool-l` — `/tool-limit`, `/n` — `/narration`, `/no-f` — `/no-files`, `/no-b` — `/no-bom`, `/f` — `/format`, `/v` — `/ver`, `/h` — `/help`.
+
+Имена файлов: `AC-ГГГГ-ММ-ДД-<название чата>.<ext>`, например `AC-2026-09-03-начало работы с v3.0.md`. Запрещённые в Windows символы заменяются на `_`, название длиннее 80 символов обрезается, а совпадающие имена за один день получают суффиксы `-2`, `-3`.
 
 ## Файлы в экспорте
 

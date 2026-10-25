@@ -5,7 +5,7 @@
 Reads the local AutoClaw runtime database (read-only) and saves a conversation
 to a single file: Markdown, plain text or JSON.
 
-Version: 1.1
+Version: 1.2
 Repository: https://github.com/vadimrm/AutoClaw.Z.ai-ExportChat
 """
 
@@ -20,7 +20,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-__version__ = "1.1"
+__version__ = "1.2"
 REPO_URL = "https://github.com/vadimrm/AutoClaw.Z.ai-ExportChat"
 
 LANG = "ru"
@@ -133,44 +133,87 @@ def t(key: str, **kwargs) -> str:
 
 SHORT_HELP = f"""AutoClaw.Z.ai-ExportChat {__version__} — export AutoClaw chats to Markdown, TXT and JSON
 
-Main options:
-  /list                  list all conversations
-  /chat <id|title>       export one conversation (by id or part of its title)
-  /out <file>            output file name
-  /all                   export every conversation
-  /format md|txt|json    output format (default: md)
-  /lang ru|en|zh         language of labels in the output (default: ru)
-  /tools                 include tool calls with arguments and results
-  /no-files              hide attached and created files
-  /ver                   show version
-  /help                  full help (Russian)
+Main options (square brackets show the optional part of a key):
+  /l[ist]                list all conversations
+  /c[hat] <id|title>     export one conversation
+  /o[ut] <file>          output file name
+  /a[ll]                 export every conversation
+  /d[ir] <folder>        output folder for /all (default: chat-exports)
+  /f[ormat] md|txt|json  output format (default: md)
+  /la[ng] ru|en|zh       label language (default: ru)
+  /t[ools]               include tool calls with arguments and results
+  /no-f[iles]            hide the file blocks
+  /v[er]                 show version
+  /h[elp]                full help (Russian)
 
 Repository: {REPO_URL}
 """
 
-ARG_ALIASES = {
-    "/h": "--help",
-    "/?": "--help",
-    "/help": "--help",
-    "/v": "--ver",
-    "/ver": "--ver",
-    "/version": "--ver",
+OPTIONS_MIN = {
+    "list": 1,
+    "lang": 2,
+    "chat": 1,
+    "out": 1,
+    "dir": 1,
+    "all": 1,
+    "all-files": 5,
+    "tools": 1,
+    "tool-limit": 6,
+    "narration": 1,
+    "no-files": 4,
+    "no-bom": 4,
+    "format": 1,
+    "db": 2,
+    "ver": 1,
+    "help": 1,
 }
 
 
+def resolve_option(token: str) -> str:
+    """Разбирает /ключ с допустимым сокращением, возвращает каноническое имя."""
+    body = token[1:].lower()
+    if body == "?":
+        return "help"
+    if body in OPTIONS_MIN:
+        return body
+
+    candidates = [
+        name
+        for name, minimum in OPTIONS_MIN.items()
+        if name.startswith(body) and len(body) >= minimum
+    ]
+    if len(candidates) == 1:
+        return candidates[0]
+    if len(candidates) > 1:
+        variants = ", ".join("/" + name for name in sorted(candidates))
+        raise SystemExit(f"Ключ /{body} неоднозначен: подходит {variants}. Уточните.")
+
+    shorter = [
+        name
+        for name, minimum in OPTIONS_MIN.items()
+        if name.startswith(body) and len(body) < minimum
+    ]
+    if shorter:
+        variants = ", ".join("/" + name for name in sorted(shorter))
+        raise SystemExit(f"Ключ /{body} слишком короткий. Возможные варианты: {variants}.")
+
+    raise SystemExit(f"Неизвестный ключ: {token}")
+
+
 def normalize_args(argv: list[str]) -> list[str]:
-    """Превращает виндовые ключи /key в понятные argparse --key."""
+    """Превращает ключи вида /key в имена, понятные argparse."""
     normalized: list[str] = []
     for token in argv:
-        lowered = token.lower()
-        if lowered in ARG_ALIASES:
-            normalized.append(ARG_ALIASES[lowered])
-            continue
-        if re.fullmatch(r"/[A-Za-z][\w-]*", token):
-            normalized.append("--" + token[1:])
+        if token.startswith("-") and len(token) > 1:
+            raise SystemExit(
+                f"Ключи записываются через косую черту: {token} → /{token.lstrip('-')}"
+            )
+        if re.fullmatch(r"/[A-Za-z?][A-Za-z-]*", token):
+            normalized.append("--" + resolve_option(token))
             continue
         normalized.append(token)
     return normalized
+
 
 APP_DIR_NAMES = (
     "AutoClaw-oversea-official",
@@ -178,20 +221,38 @@ APP_DIR_NAMES = (
     "AutoClaw",
 )
 
-TRANSLIT = {
-    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
-    "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
-    "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
-    "ф": "f", "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "sch",
-    "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
-}
+def file_date(iso: str | None) -> str:
+    """Дата создания в формате ГГГГ-ММ-ДД по локальному времени."""
+    if not iso:
+        return "0000-00-00"
+    try:
+        dt = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone()
+    except ValueError:
+        return "0000-00-00"
+    return f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d}"
 
 
-def slugify(text: str, fallback: str = "chat") -> str:
-    text = (text or "").strip().lower()
-    text = "".join(TRANSLIT.get(ch, ch) for ch in text)
-    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
-    return (text[:60] or fallback)
+def safe_filename(title: str, limit: int = 80) -> str:
+    """Оставляет название как есть, заменяя только запрещённые в Windows символы."""
+    name = re.sub(r'[\\/:*?"<>|]', "_", title or "")
+    name = name.replace("\r", " ").replace("\n", " ")
+    name = re.sub(r"\s+", " ", name).strip().rstrip(". ")
+    if len(name) > limit:
+        name = name[:limit].rstrip(". ")
+    return name or "chat"
+
+
+def build_filename(session: sqlite3.Row, fmt: str, used: set[str] | None = None) -> str:
+    """Имя вида AC-2026-09-03-название чата.md."""
+    base = f"AC-{file_date(session['created_at'])}-{safe_filename(session['title'])}"
+    name = base
+    counter = 2
+    while used is not None and name in used:
+        name = f"{base}-{counter}"
+        counter += 1
+    if used is not None:
+        used.add(name)
+    return f"{name}.{fmt}"
 
 
 def roaming_dir() -> Path:
@@ -951,13 +1012,18 @@ def main() -> int:
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         add_help=False,
+        epilog=(
+            "Сокращения: /l[ist] /la[ng] /c[hat] /o[ut] /d[ir] /a[ll] "
+            "/all-f[iles] /t[ools] /tool-l[imit] /n[arration] "
+            "/no-f[iles] /no-b[om] /f[ormat] /db /v[er] /h[elp]"
+        ),
     )
     ap.add_argument(
-        "-h", "--help", action="store_true", dest="show_help",
+        "--help", action="store_true", dest="show_help",
         help="показать эту справку и выйти",
     )
     ap.add_argument(
-        "-v", "--ver", action="version", version=f"AutoClaw.Z.ai-ExportChat {__version__}",
+        "--ver", action="version", version=f"AutoClaw.Z.ai-ExportChat {__version__}",
         help="показать версию",
     )
     ap.add_argument("--db", help="путь к runtime.sqlite")
@@ -965,7 +1031,7 @@ def main() -> int:
     ap.add_argument("--chat", help="id или часть названия диалога")
     ap.add_argument("--out", help="файл назначения (.md)")
     ap.add_argument("--all", action="store_true", help="выгрузить все диалоги")
-    ap.add_argument("--out-dir", default="chat-exports", help="папка для --all")
+    ap.add_argument("--dir", default="chat-exports", help="папка для /all")
     ap.add_argument("--tools", action="store_true", help="включить вызовы инструментов")
     ap.add_argument("--narration", action="store_true", help="включить промежуточные реплики")
     ap.add_argument(
@@ -1011,9 +1077,6 @@ def main() -> int:
         help_text = help_text.replace("usage:", "использование:")
         help_text = help_text.replace("options:", "ключи:")
         help_text = help_text.replace("--", "/")
-        help_text = help_text.replace("[-h]", "[/h]").replace("[-v]", "[/v]")
-        help_text = help_text.replace("-h, /help", "/h, /help")
-        help_text = help_text.replace("-v, /ver", "/v, /ver")
         print(help_text)
         return 0
 
@@ -1038,9 +1101,10 @@ def main() -> int:
         raise SystemExit(t("err_no_sessions"))
 
     if args.all:
-        out_dir = Path(args.out_dir)
+        out_dir = Path(args.dir)
+        used_names: set[str] = set()
         for s in sessions:
-            name = f"{local_time(s['updated_at'])[:10].replace('.', '-')}-{slugify(s['title'], s['session_id'][:8])}.{args.fmt}"
+            name = build_filename(s, args.fmt, used_names)
             path, count = export_one(
                 con,
                 s,
@@ -1060,10 +1124,7 @@ def main() -> int:
     if args.out:
         out_path = Path(args.out)
     else:
-        stamp = local_time(session["updated_at"])[:10].replace(".", "-")
-        out_path = Path(
-            f"{slugify(session['title'], session['session_id'][:8])}-{stamp}.{args.fmt}"
-        )
+        out_path = Path(build_filename(session, args.fmt))
 
     path, count = export_one(
         con,
