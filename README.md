@@ -151,4 +151,4 @@ Repository: <https://github.com/vadimrm/AC-cli-Chats-Exporter>
 
 MIT — see the `LICENSE` file.
 
-Authors: Vadim Madgazin, AutoClaw.Z.ai
+Author: Vadim Madgazin
