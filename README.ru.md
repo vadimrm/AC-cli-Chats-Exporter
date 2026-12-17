@@ -1,6 +1,6 @@
-﻿# AutoClaw.Z.ai-ExportChat
+﻿# AC cli Chats Exporter
 
-экспорт диалогов AutoClaw в Markdown, TXT и JSON
+Экспорт диалогов AutoClaw в Markdown, TXT и JSON
 
 Утилита командной строки: читает локальную базу AutoClaw и сохраняет переписку в один файл — Markdown, обычный текст или JSON.
 
@@ -145,10 +145,10 @@ BOM (три байта `EF BB BF`) по умолчанию пишется в `.m
 
 ## Ссылки
 
-Репозиторий: <https://github.com/vadimrm/AutoClaw.Z.ai-ExportChat>
+Репозиторий: <https://github.com/vadimrm/AC-cli-Chats-Exporter>
 
 ## Лицензия
 
 MIT — см. файл `LICENSE`.
 
-Авторы: Vadim Madgazin, AutoClaw.Z.ai
+Автор: Вадим Мадгазин
