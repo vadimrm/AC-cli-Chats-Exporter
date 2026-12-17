@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""AutoClaw.Z.ai-ExportChat — export AutoClaw chats to Markdown, TXT and JSON.
+"""AC cli Chats Exporter — export AutoClaw chats to Markdown, TXT and JSON.
 
 Reads the local AutoClaw runtime database (read-only) and saves a conversation
 to a single file: Markdown, plain text or JSON.
 
 Version: 1.2
-Repository: https://github.com/vadimrm/AutoClaw.Z.ai-ExportChat
+Repository: https://github.com/vadimrm/AC-cli-Chats-Exporter
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 
 __version__ = "1.2"
-REPO_URL = "https://github.com/vadimrm/AutoClaw.Z.ai-ExportChat"
+REPO_URL = "https://github.com/vadimrm/AC-cli-Chats-Exporter"
 
 LANG = "ru"
 
