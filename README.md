@@ -1,6 +1,6 @@
-﻿# AutoClaw.Z.ai-ExportChat
+﻿# AC cli Chats Exporter
 
-export AutoClaw chats to Markdown, TXT and JSON
+Export AutoClaw chats to Markdown, TXT and JSON
 
 A command-line utility that reads AutoClaw's local database and saves a conversation to a single file — Markdown, plain text or JSON.
 
