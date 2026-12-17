@@ -131,7 +131,7 @@ def t(key: str, **kwargs) -> str:
     return value.format(**kwargs) if kwargs else value
 
 
-SHORT_HELP = f"""AutoClaw.Z.ai-ExportChat {__version__} — export AutoClaw chats to Markdown, TXT and JSON
+SHORT_HELP = f"""AC cli Chats Exporter {__version__} — export AutoClaw chats to Markdown, TXT and JSON
 
 Main options (square brackets show the optional part of a key):
   /l[ist]                list all conversations
@@ -1007,7 +1007,7 @@ def main() -> int:
 
     ap = argparse.ArgumentParser(
         description=(
-            f"AutoClaw.Z.ai-ExportChat {__version__} — "
+            f"AC cli Chats Exporter {__version__} — "
             "экспорт диалогов AutoClaw в Markdown, TXT и JSON"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -1023,7 +1023,7 @@ def main() -> int:
         help="показать эту справку и выйти",
     )
     ap.add_argument(
-        "--ver", action="version", version=f"AutoClaw.Z.ai-ExportChat {__version__}",
+        "--ver", action="version", version=f"AC cli Chats Exporter {__version__}",
         help="показать версию",
     )
     ap.add_argument("--db", help="путь к runtime.sqlite")
