@@ -1,4 +1,4 @@
-﻿# AutoClaw.Z.ai-ExportChat
+﻿# AC cli Chats Exporter
 
 将 AutoClaw 对话导出为 Markdown、TXT 和 JSON
 
@@ -145,10 +145,10 @@ export_chat.bat /all /format json /dir exports
 
 ## 相关链接
 
-仓库：<https://github.com/vadimrm/AutoClaw.Z.ai-ExportChat>
+仓库：<https://github.com/vadimrm/AC-cli-Chats-Exporter>
 
 ## 许可证
 
 MIT，详见 `LICENSE` 文件。
 
-作者：Vadim Madgazin、AutoClaw.Z.ai
+作者：Vadim Madgazin
