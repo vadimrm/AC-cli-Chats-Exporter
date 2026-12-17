@@ -145,7 +145,7 @@ The connection is opened in `mode=ro`; nothing is ever written to the database.
 
 ## Links
 
-Repository: <https://github.com/vadimrm/AutoClaw.Z.ai-ExportChat>
+Repository: <https://github.com/vadimrm/AC-cli-Chats-Exporter>
 
 ## License
 
